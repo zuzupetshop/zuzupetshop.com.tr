@@ -20,8 +20,8 @@ main{max-width:640px;margin:auto;padding:16px 16px 180px}
 <script>
 const $=id=>document.getElementById(id);
 const secili=()=>{const s=oku();return URUNLER.filter(u=>s[u.id]>0).map(u=>({...u,n:s[u.id]}))};
-const toplam=l=>l.every(u=>u.fiyat>0)?l.reduce((t,u)=>t+u.fiyat*u.n,0).toLocaleString("tr-TR")+" TL":"Fiyat WhatsApp’ta";
-function degis(id,d){const s=oku();s[id]=d===null?0:(s[id]||0)+d;if(s[id]<1)delete s[id];yaz(s);ciz()}
+const toplam=l=>l.every(u=>u.fiyat>0)?l.reduce((t,u)=>t+u.fiyat*u.n,0).toLocaleString("tr-TR")+" TL":"";
+function degis(id,d){const s=oku();if(d===null)delete s[id];else s[id]=Math.max(1,(s[id]||0)+d);yaz(s);ciz()}
 function ciz(){
   const l=secili();$("satir").textContent="";$("bos").hidden=l.length>0;$("alt").hidden=!l.length;
   l.forEach(u=>{const r=el("div","","s"),m=el("div"),a=el("div","","a"),eksi=el("button","−"),arti=el("button","+"),sil=el("button","Kaldır","sil");
@@ -30,6 +30,6 @@ function ciz(){
     m.append(el("b",u.marka),el("span",u.ad),el("span",u.fiyat?u.fiyat+" TL":"Fiyat için sorun"),sil);a.append(eksi,el("span",u.n),arti);r.append(gorsel(u),m,a);$("satir").append(r)});
   $("adet").textContent=l.reduce((t,u)=>t+u.n,0)+" ürün";$("tutar").textContent=toplam(l);
 }
-$("siparis").onclick=()=>{const l=secili();location.href="https://wa.me/905417234903?text="+encodeURIComponent("Merhaba, sipariş vermek istiyorum:\n"+l.map(u=>u.n+" x "+u.marka+" "+u.ad).join("\n")+"\nToplam: "+toplam(l))};
+$("siparis").onclick=()=>{const l=secili();location.href="https://wa.me/905417234903?text="+encodeURIComponent("Merhaba, sipariş vermek istiyorum:\n"+l.map(u=>u.n+" x "+u.marka+" "+u.ad).join("\n"))};
 addEventListener("pageshow",ciz);ciz();
 </script></body></html>
