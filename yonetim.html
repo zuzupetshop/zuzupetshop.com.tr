@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ürün Paneli | ZuZu Petshop</title>
+<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:16px;background:#fdf2f7;color:#2b1020;font:16px system-ui,sans-serif}
+h1{color:#c80f66;font-size:22px}input,select,button{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #e5b8cf;background:#fff}
+button{background:#c80f66;color:#fff;border:0;font-weight:700}
+.s{display:grid;grid-template-columns:56px 1fr auto auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:8px;margin-top:8px}.s img,.s i{width:56px;height:56px;object-fit:contain;display:grid;place-items:center}.s button{width:auto;padding:8px 10px}</style></head><body>
+<h1>Ürün Paneli</h1><input id="kasa" type="password" placeholder="Yönetici (kasa) şifresi">
+<select id="kat" aria-label="Kategori"><option>Kedi</option><option>Köpek</option><option>Kuş</option><option>Balık</option></select>
+<input id="marka" placeholder="Marka"><input id="ad" placeholder="Ürün adı"><input id="fiyat" inputmode="decimal" placeholder="Fiyat (TL, boş olabilir)">
+<label>Fotoğraf<input id="foto" type="file" accept="image/*"></label>
+<button id="kaydet">Ürünü kaydet</button><p id="durum" role="status"></p><div id="liste"></div>
+<script src="urunler.js"></script>
+<script>
+const $=id=>document.getElementById(id);let secili=null,resim="";
+const de=t=>$("durum").textContent=t;
+$("foto").onchange=()=>{const f=$("foto").files[0];if(!f)return;const i=new Image();
+  i.onload=()=>{const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);resim=c.toDataURL("image/jpeg",.8);de("Fotoğraf hazır.")};
+  i.onerror=()=>de("Fotoğraf açılamadı.");i.src=URL.createObjectURL(f)};
+async function yaz_(v){
+  try{const r=await fetch(URL_+"/rest/v1/rpc/urun_yaz",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value,...v})});
+    if(!r.ok)throw 0;const d=await r.json();if(d.hata){de(d.hata);return false}return true}
+  catch(e){de("Kaydedilemedi. panel.sql çalıştırıldı mı?");return false}
+}
+async function ciz(){
+  try{await getir()}catch(e){de("Liste alınamadı.");return}
+  $("liste").textContent="";
+  URUNLER.forEach(u=>{const r=el("div","","s"),d=el("button","Düzenle"),s=el("button","Sil");
+    d.onclick=()=>{secili=u.id;resim="";["kat","marka","ad"].forEach(k=>$(k).value=u[k]);$("fiyat").value=u.fiyat||"";$("foto").value="";de("Düzenliyorsun: "+u.marka);scrollTo(0,0)};
+    s.onclick=async()=>{if(confirm(u.marka+" "+u.ad+" silinsin mi?")&&await yaz_({p_islem:"sil",p_id:u.id})){de("Silindi.");ciz()}};
+    r.append(gorsel(u),el("span",u.marka+" · "+u.ad+(u.fiyat?" · "+u.fiyat+" TL":"")),d,s);$("liste").append(r)});
+}
+$("kaydet").onclick=async()=>{
+  const fiyat=Number($("fiyat").value.replace(",","."))||0,marka=$("marka").value.trim(),ad=$("ad").value.trim();
+  if(!marka||!ad){de("Marka ve ürün adını yaz.");return}
+  $("kaydet").disabled=true;de("Kaydediliyor…");
+  if(await yaz_({p_islem:"kaydet",p_id:secili,p_kat:$("kat").value,p_marka:marka,p_ad:ad,p_fiyat:fiyat,p_foto:resim})){
+    secili=null;resim="";["marka","ad","fiyat","foto"].forEach(k=>$(k).value="");de("Kaydedildi ✓");ciz()}
+  $("kaydet").disabled=false;
+};
+ciz();
+</script></body></html>

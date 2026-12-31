@@ -40,6 +40,6 @@ function liste(){
 }
 function say(){$("adet").textContent=Object.values(oku()).reduce((a,b)=>a+b,0)}
 document.querySelectorAll(".c").forEach(b=>b.onclick=()=>{kat=kat===b.dataset.k?"":b.dataset.k;document.querySelectorAll(".c").forEach(x=>x.classList.toggle("on",x.dataset.k===kat));liste();$("urunler").scrollIntoView()});
-$("ara").oninput=liste;addEventListener("pageshow",say);liste();say();
+$("ara").oninput=()=>yuklendi&&liste();addEventListener("pageshow",say);say();getir().then(()=>{liste();say()}).catch(()=>{$("yok").hidden=false;$("yok").textContent="Ürünler yüklenemedi. Sayfayı yenile."});
 </script>
 </body></html>
