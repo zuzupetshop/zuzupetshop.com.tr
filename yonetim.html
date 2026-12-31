@@ -18,8 +18,8 @@ $("foto").onchange=()=>{const f=$("foto").files[0];if(!f)return;const i=new Imag
   i.onerror=()=>de("Fotoğraf açılamadı.");i.src=URL.createObjectURL(f)};
 async function yaz_(v){
   try{const r=await fetch(URL_+"/rest/v1/rpc/urun_yaz",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value,...v})});
-    if(!r.ok)throw 0;const d=await r.json();if(d.hata){de(d.hata);return false}return true}
-  catch(e){de("Kaydedilemedi. panel.sql çalıştırıldı mı?");return false}
+    const d=await r.json();if(!r.ok){de("Kaydedilemedi: "+(d.message||r.status));return false}if(d.hata){de(d.hata);return false}return true}
+  catch(e){de("Bağlantı hatası: "+e.message);return false}
 }
 async function ciz(){
   try{await getir()}catch(e){de("Liste alınamadı.");return}
