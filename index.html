@@ -27,7 +27,21 @@ footer{background:var(--k);color:#fff;margin-top:48px;padding:32px 0}footer a{di
 <h2>Nasıl sipariş verilir?</h2><div class="st"><div><b>1. Seç</b><br>Ürünleri sepete ekle.</div><div><b>2. Gönder</b><br>Sepetin WhatsApp mesajı olarak hazırlanır.</div><div><b>3. Onayla</b><br>Fiyat ve teslimatı birlikte netleştirelim.</div></div>
 </main>
 <footer id="iletisim"><div class="w"><b>ZuZu Petshop · Söke</b><a href="tel:+905417234903">Mama Hattı: 0 541 723 49 03</a><a href="https://wa.me/905417234903">WhatsApp</a><a href="https://www.instagram.com/zuzu_petshopp_soke">Instagram</a></div></footer>
-<script src="urunler.js"></script>
+<script>
+// Ürünler yonetim.html panelinden eklenir.
+const URL_="https://sdlvnedrcarypgbpzoon.supabase.co", KEY="sb_publishable_YVwgeGK0zcZlZD_-r1GTEg_WSyPJ4h6";
+let URUNLER=[],yuklendi=false;
+const getir=async()=>{const r=await fetch(URL_+"/rest/v1/urun?select=*&order=marka",{headers:{apikey:KEY}});if(!r.ok)throw 0;URUNLER=await r.json();yuklendi=true};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const gorsel=u=>{if(!u.foto)return el("i",u.marka[0]);const i=el("img");i.src=u.foto;i.alt=u.marka+" "+u.ad;return i};
+const oku=()=>{try{return JSON.parse(localStorage.getItem("sepet"))||{}}catch(e){return{}}};
+const yaz=s=>{try{localStorage.setItem("sepet",JSON.stringify(s))}catch(e){}};
+const ALT={
+ "Kedi":["Kedi Maması","Kedi Kumu","Kedi Bakım Ürünleri","Kedi Tuvaletleri","Kedi Mama ve Su Kabı","Kedi Oyuncakları","Kedi Ödül Grubu"],
+ "Köpek":["Köpek Maması","Köpek Bakım Ürünleri","Köpek Tasmaları","Köpek Mama ve Su Kabı","Köpek Oyuncakları","Köpek Ödül Grubu"],
+ "Kuş":["Kuş Yemi","Kuş Oyuncakları","Kuş Vitaminleri","Kuş Kafesleri"]
+};
+</script>
 <script>
 const $=id=>document.getElementById(id);let kat="",alt="";
 function liste(){
