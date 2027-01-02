@@ -2,12 +2,12 @@
 <style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:16px;background:#fdf2f7;color:#2b1020;font:16px system-ui,sans-serif}
 h1{color:#c80f66;font-size:22px}input,select,button{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:12px;border:1px solid #e5b8cf;background:#fff}
 button{background:#c80f66;color:#fff;border:0;font-weight:700}
-.s{display:grid;grid-template-columns:56px 1fr auto auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:8px;margin-top:8px}.s img,.s i{width:56px;height:56px;object-fit:contain;display:grid;place-items:center}.s button{width:auto;padding:8px 10px}</style></head><body>
+.s{display:grid;grid-template-columns:56px 1fr auto auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:8px;margin-top:8px}.s img,.s i{width:56px;height:56px;object-fit:contain;display:grid;place-items:center}.s button{width:auto;padding:8px 10px}.t{display:flex;gap:8px}.t button{background:#fff;color:#c80f66;border:2px solid #c80f66}.t button.on{background:#c80f66;color:#fff}</style></head><body>
 <h1>Ürün Paneli</h1><input id="kasa" type="password" placeholder="Yönetici (kasa) şifresi">
-<select id="kat" aria-label="Kategori"><option>Kedi</option><option>Köpek</option><option>Kuş</option><option>Balık</option></select>
-<input id="marka" placeholder="Marka"><input id="ad" placeholder="Ürün adı"><input id="fiyat" inputmode="decimal" placeholder="Fiyat (TL, boş olabilir)">
+<div class="t"><button id="t1" class="on">Ürün ekle</button><button id="t2">Tüm ürünler</button></div><div id="form"><select id="kat" aria-label="Kategori"><option>Kedi</option><option>Köpek</option><option>Kuş</option><option>Balık</option></select>
+<select id="alt" aria-label="Alt kategori"></select><input id="marka" placeholder="Marka"><input id="ad" placeholder="Ürün adı"><input id="fiyat" inputmode="decimal" placeholder="Fiyat (TL, boş olabilir)">
 <label>Fotoğraf<input id="foto" type="file" accept="image/*"></label>
-<button id="kaydet">Ürünü kaydet</button><p id="durum" role="status"></p><div id="liste"></div>
+<button id="kaydet">Ürünü kaydet</button><p id="durum" role="status"></p></div><div id="tum" hidden><input id="ara" type="search" placeholder="Marka veya ürün ara"><div id="liste"></div></div>
 <script src="urunler.js"></script>
 <script>
 const $=id=>document.getElementById(id);let secili=null,resim="";
@@ -16,24 +16,33 @@ $("foto").onchange=()=>{const f=$("foto").files[0];if(!f)return;const i=new Imag
   i.onload=()=>{const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;
     const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);resim=c.toDataURL("image/jpeg",.8);de("Fotoğraf hazır.")};
   i.onerror=()=>de("Fotoğraf açılamadı.");i.src=URL.createObjectURL(f)};
+const altDoldur=sec=>{const a=$("alt");a.textContent="";a.hidden=!ALT[$("kat").value];
+  [["","Alt kategori seç"],...(ALT[$("kat").value]||[]).map(x=>[x,x])].forEach(([v,t])=>{const o=el("option",t);o.value=v;a.append(o)});a.value=sec||""};
+$("kat").onchange=()=>altDoldur();altDoldur();
 async function yaz_(v){
   try{const r=await fetch(URL_+"/rest/v1/rpc/urun_yaz",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_kasa:$("kasa").value,...v})});
     const d=await r.json();if(!r.ok){de("Kaydedilemedi: "+(d.message||r.status));return false}if(d.hata){de(d.hata);return false}return true}
   catch(e){de("Bağlantı hatası: "+e.message);return false}
 }
+const sekme=l=>{$("form").hidden=l;$("tum").hidden=!l;$("t1").classList.toggle("on",!l);$("t2").classList.toggle("on",l)};
+$("t1").onclick=()=>sekme(false);$("t2").onclick=()=>{de("");sekme(true);ciz()};
+const suz=()=>{const q=$("ara").value.toLocaleLowerCase("tr");[...$("liste").children].forEach(r=>r.style.display=r.textContent.toLocaleLowerCase("tr").includes(q)?"":"none")};
+$("ara").oninput=suz;
 async function ciz(){
   try{await getir()}catch(e){de("Liste alınamadı.");return}
   $("liste").textContent="";
   URUNLER.forEach(u=>{const r=el("div","","s"),d=el("button","Düzenle"),s=el("button","Sil");
-    d.onclick=()=>{secili=u.id;resim="";["kat","marka","ad"].forEach(k=>$(k).value=u[k]);$("fiyat").value=u.fiyat||"";$("foto").value="";de("Düzenliyorsun: "+u.marka);scrollTo(0,0)};
+    d.onclick=()=>{secili=u.id;resim="";["kat","marka","ad"].forEach(k=>$(k).value=u[k]);$("fiyat").value=u.fiyat||"";altDoldur(u.alt);$("foto").value="";de("Düzenliyorsun: "+u.marka);sekme(false);scrollTo(0,0)};
     s.onclick=async()=>{if(confirm(u.marka+" "+u.ad+" silinsin mi?")&&await yaz_({p_islem:"sil",p_id:u.id})){de("Silindi.");ciz()}};
-    r.append(gorsel(u),el("span",u.marka+" · "+u.ad+(u.fiyat?" · "+u.fiyat+" TL":"")),d,s);$("liste").append(r)});
+    r.append(gorsel(u),el("span",(u.alt||u.kat)+" · "+u.marka+" · "+u.ad+(u.fiyat?" · "+u.fiyat+" TL":"")),d,s);$("liste").append(r)});
+  $("t2").textContent="Tüm ürünler ("+URUNLER.length+")";suz();
 }
 $("kaydet").onclick=async()=>{
   const fiyat=Number($("fiyat").value.replace(",","."))||0,marka=$("marka").value.trim(),ad=$("ad").value.trim();
   if(!marka||!ad){de("Marka ve ürün adını yaz.");return}
+  if(ALT[$("kat").value]&&!$("alt").value){de("Alt kategori seç.");return}
   $("kaydet").disabled=true;de("Kaydediliyor…");
-  if(await yaz_({p_islem:"kaydet",p_id:secili,p_kat:$("kat").value,p_marka:marka,p_ad:ad,p_fiyat:fiyat,p_foto:resim})){
+  if(await yaz_({p_islem:"kaydet",p_id:secili,p_kat:$("kat").value,p_marka:marka,p_ad:ad,p_fiyat:fiyat,p_foto:resim,p_alt:$("alt").value})){
     secili=null;resim="";["marka","ad","fiyat","foto"].forEach(k=>$(k).value="");de("Kaydedildi ✓");ciz()}
   $("kaydet").disabled=false;
 };
