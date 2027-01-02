@@ -40,7 +40,7 @@ function liste(){
 }
 function altlar(){
   const k=$("altlar");k.textContent="";
-  const l=(ALT[kat]||[]).filter(a=>URUNLER.some(u=>u.kat===kat&&u.alt===a));
+  const l=ALT[kat]||[];
   if(l.length)["",...l].forEach(a=>{const b=el("button",a||"Tümü",a===alt?"on":"");b.onclick=()=>{alt=a;altlar();liste()};k.append(b)});
 }
 function say(){$("adet").textContent=Object.values(oku()).reduce((a,b)=>a+b,0)}
